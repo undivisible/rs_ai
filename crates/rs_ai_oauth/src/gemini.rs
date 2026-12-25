@@ -442,10 +442,11 @@ mod tests {
 
     #[test]
     fn consent_uses_own_registration_and_ignores_unrelated_callbacks() {
+        let key = generate_device_key().unwrap();
         let client = DesktopClient {
             client_id: "fixture",
             client_secret: Some("private"),
-            grant: Grant::Plan(&generate_device_key().unwrap()),
+            grant: Grant::Plan(&key),
             token_url: "http://127.0.0.1:1",
         };
         let result = client.login(|url| {
