@@ -16,7 +16,6 @@
 //!
 //! // 1. Login — opens browser, waits for callback
 //! let tokens = start_oauth_flow(OAuthProvider::Xai).unwrap();
-//! println!("access token: {}", tokens.access_token);
 //!
 //! // 2. Fetch available models at runtime
 //! let models = fetch_models(OAuthProvider::Xai, &tokens.access_token).unwrap();
@@ -49,6 +48,8 @@ pub mod claude_code;
 mod fetch;
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 mod flow;
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+pub mod gemini;
 
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub mod codex;
