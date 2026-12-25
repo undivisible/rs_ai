@@ -8,7 +8,9 @@ Comprehensive Rust SDK for AI applications. Cloud + local providers, streaming, 
 
 Use `rs_ai_oauth` 0.3.1 with your own [Google Desktop app registration](https://developers.google.com/identity/protocols/oauth2/native-app). `gemini::DesktopClient::login` binds a random loopback port and passes the consent URL to your system-browser opener. Run it off the UI thread. Store refresh tokens in the OS credential store by client ID and grant. Call `refresh` with the same registration and replace the stored token with the returned one. Never log the URL or tokens.
 
-Choose `gemini::Grant::Plan` only for [Google-approved Connect with Gemini clients](https://aistudio.google.com/docs/google-ai-ultra-coding-app-interest). It requests `generative-language.peruserquota` for `interactions:createPerUserQuota`. `Grant::Project` requests `cloud-platform` for the [Gemini API](https://ai.google.dev/gemini-api/docs/oauth) and uses Cloud project billing. The library never switches between them. Neither uses the legacy Gemini CLI preset.
+Choose `gemini::Grant::Plan(&key)` only for [Google-approved Connect with Gemini clients](https://aistudio.google.com/docs/google-ai-ultra-coding-app-interest). Generate one key per login with `gemini::generate_device_key()`. Keep it in device-local secure storage with that refresh token and supply it again on refresh. The client signs both exchanges with DPoP and requests only `generative-language.peruserquota` for `interactions:createPerUserQuota`. This pilot path has synthetic test coverage only. Reconnect when Google expires the session.
+
+`Grant::Project` requests `cloud-platform` for the [Gemini API](https://ai.google.dev/gemini-api/docs/oauth). Send the resulting access token as a Bearer credential with `x-goog-user-project` set to your authorized Cloud billing project. The library rejects mixed scopes and never switches grants. Neither flow uses the legacy Gemini CLI preset.
 
 ## Quick Start
 

@@ -12,7 +12,7 @@ categories = ["authentication", "api-bindings"]
 [features]
 default = ["browser", "native"]
 browser = []
-native = ["dep:oauth2", "dep:reqwest", "dep:serde_urlencoded"]
+native = ["dep:oauth2", "dep:reqwest", "dep:serde_urlencoded", "dep:ring", "dep:httpdate"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -24,6 +24,8 @@ sha2 = "0.10"
 getrandom = { version = "0.2", features = ["js"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ring = { version = "0.17", optional = true }
+httpdate = { version = "1", optional = true }
 serde_urlencoded = { version = "0.7", optional = true }
 oauth2 = { version = "5.0", default-features = false, features = ["reqwest", "rustls-tls"], optional = true }
 reqwest = { version = "0.12", features = ["blocking", "json"], default-features = false, optional = true }
