@@ -1,10 +1,10 @@
 [package]
 name = "rs_ai_oauth"
-version = "0.3.0"
+version = "0.3.1"
 edition.workspace = true
 rust-version.workspace = true
 license = "ISC"
-description = "OAuth flows and runtime model discovery for AI providers (xAI Grok, OpenAI ChatGPT)"
+description = "OAuth flows and runtime model discovery for AI providers including Gemini, xAI and OpenAI"
 repository = "https://github.com/undivisible/rs_ai"
 keywords = ["oauth", "ai", "xai", "grok", "openai"]
 categories = ["authentication", "api-bindings"]
@@ -12,7 +12,7 @@ categories = ["authentication", "api-bindings"]
 [features]
 default = ["browser", "native"]
 browser = []
-native = ["dep:oauth2", "dep:reqwest"]
+native = ["dep:oauth2", "dep:reqwest", "dep:serde_urlencoded"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -24,5 +24,6 @@ sha2 = "0.10"
 getrandom = { version = "0.2", features = ["js"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+serde_urlencoded = { version = "0.7", optional = true }
 oauth2 = { version = "5.0", default-features = false, features = ["reqwest", "rustls-tls"], optional = true }
 reqwest = { version = "0.12", features = ["blocking", "json"], default-features = false, optional = true }

@@ -4,6 +4,12 @@ Comprehensive Rust SDK for AI applications. Cloud + local providers, streaming, 
 
 **For agents:** see [AGENTS.md](AGENTS.md) for workspace layout, trait definitions, provider internals, and testing conventions.
 
+## Connect with Gemini on desktop
+
+Use `rs_ai_oauth` 0.3.1 with your own [Google Desktop app registration](https://developers.google.com/identity/protocols/oauth2/native-app). `gemini::DesktopClient::login` binds a random loopback port and passes the consent URL to your system-browser opener. Run it off the UI thread. Store refresh tokens in the OS credential store by client ID and grant. Call `refresh` with the same registration and replace the stored token with the returned one. Never log the URL or tokens.
+
+Choose `gemini::Grant::Plan` only for [Google-approved Connect with Gemini clients](https://aistudio.google.com/docs/google-ai-ultra-coding-app-interest). It requests `generative-language.peruserquota` for `interactions:createPerUserQuota`. `Grant::Project` requests `cloud-platform` for the [Gemini API](https://ai.google.dev/gemini-api/docs/oauth) and uses Cloud project billing. The library never switches between them. Neither uses the legacy Gemini CLI preset.
+
 ## Quick Start
 
 Add the SDK and pick a provider. Pass your API key with `.api_key(...)`.
