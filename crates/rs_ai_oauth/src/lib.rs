@@ -50,6 +50,8 @@ mod fetch;
 mod flow;
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub mod gemini;
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+pub mod openrouter;
 
 #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub mod codex;

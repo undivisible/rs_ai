@@ -4,6 +4,12 @@ Comprehensive Rust SDK for AI applications. Cloud + local providers, streaming, 
 
 **For agents:** see [AGENTS.md](AGENTS.md) for workspace layout, trait definitions, provider internals, and testing conventions.
 
+## OpenRouter on localhost
+
+The native `rs_ai_oauth::openrouter::Login` implements [OpenRouter PKCE](https://openrouter.ai/docs/guides/overview/auth/oauth). It returns an **API key that spends the user's credits**, not a subscription or a refresh token. The key can outlive the login and may have no spending limit or expiry.
+
+Bind a loopback listener first. Create one `Login::new(port)` per local user session, open `authorization_url()` in the system browser and route only that listener's `/callback` to `finish` with the full URL on a worker thread. Drop the login and close the listener on cancellation. The library limits the whole attempt to ten minutes; OpenRouter separately expires single-use codes ten minutes after issuance. Restart after failure. Never log either URL. Store `ApiKey::expose_secret()` in the initiating user's OS keychain only. The exchange does not verify a particular account identity.
+
 ## Connect with Gemini on desktop
 
 Use `rs_ai_oauth` 0.3.1 with your own [Google Desktop app registration](https://developers.google.com/identity/protocols/oauth2/native-app). `gemini::DesktopClient::login` binds a random loopback port and passes the consent URL to your system-browser opener. Run it off the UI thread. Store refresh tokens in the OS credential store by client ID and grant. Call `refresh` with the same registration and replace the stored token with the returned one. Never log the URL or tokens.

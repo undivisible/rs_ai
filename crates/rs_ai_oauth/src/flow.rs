@@ -801,7 +801,7 @@ fn url_encode(s: &str) -> String {
     byte_serialize(s.as_bytes()).collect()
 }
 
-fn open_browser(url: &str) -> Result<(), String> {
+pub(crate) fn open_browser(url: &str) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
         let status = std::process::Command::new("open")
