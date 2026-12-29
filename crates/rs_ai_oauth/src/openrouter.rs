@@ -11,6 +11,53 @@ use url::Url;
 const EXCHANGE: &str = "https://openrouter.ai/api/v1/auth/keys";
 const LIFETIME: Duration = Duration::from_secs(600);
 
+/// Open the system browser and wait for an OpenRouter API key on loopback.
+/// This blocks and must run outside an async runtime.
+pub fn login() -> Result<ApiKey, OAuthError> {
+    use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
+    use std::net::TcpListener;
+
+    let network = |e: std::io::Error| OAuthError::Network(e.to_string());
+    let listener = TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).map_err(network)?;
+    listener.set_nonblocking(true).map_err(network)?;
+    let port = listener.local_addr().map_err(network)?.port();
+    let login = Login::new(NonZeroU16::new(port).expect("bound TCP port"))?;
+    crate::flow::open_browser(login.authorization_url().as_str())
+        .map_err(|_| OAuthError::Auth("Could not open the system browser".into()))?;
+    while login.started.elapsed() < LIFETIME {
+        let (mut stream, _) = match listener.accept() {
+            Ok(connection) => connection,
+            Err(e) if e.kind() == ErrorKind::WouldBlock => {
+                std::thread::sleep(Duration::from_millis(50));
+                continue;
+            }
+            Err(e) => return Err(network(e)),
+        };
+        stream
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .map_err(network)?;
+        let mut line = String::new();
+        if BufReader::new((&stream).take(8192))
+            .read_line(&mut line)
+            .is_err()
+        {
+            continue;
+        }
+        let Some((path, _)) = line
+            .strip_prefix("GET ")
+            .and_then(|s| s.split_once(" HTTP/"))
+            .filter(|(path, _)| path.starts_with("/callback?"))
+        else {
+            let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+            continue;
+        };
+        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nCache-Control: no-store\r\nConnection: close\r\n\r\nReturn to your terminal to check the login result.");
+        drop(stream);
+        return login.finish(&format!("http://localhost:{port}{path}"));
+    }
+    Err(OAuthError::Timeout)
+}
+
 /// One local session. Drop it to cancel before exchange. Never share between users.
 pub struct Login {
     attempt: AuthorizationAttempt,
